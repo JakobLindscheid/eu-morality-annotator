@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { userWhitelist } from '@/lib/userWhitelist';
 import { getEuLawDocument, EuLawDocument } from '@/services/eu-law-document-service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,7 +38,6 @@ export default function Home() {
   const [userId, setUserId] = useState<string | null>(null);
   const [login, setLogin] = useState(false);
   const { toast } = useToast()
-  const [highlightData, setHighlightData] = useState<string[][]>([]);
   const [documentId, setDocumentId] = useState<number>(1);
 
   useEffect(() => {
@@ -47,12 +47,6 @@ export default function Home() {
     };
 
     fetchDocument();
-
-    // Simulate receiving highlight data.  Replace this with API call.
-    setHighlightData([
-      ['care', 'compassion'],
-      ['harm', 'suffering'],
-    ]);
   }, [documentId]);
 
   const handleAnnotation = (foundation: string) => {
@@ -65,17 +59,21 @@ export default function Home() {
   };
 
   const handleLogin = () => {
-    if (userId) {
-      setLogin(true);
-      toast({
-        title: "Login successful!",
-        description: `Logged in as ${userId}.`,
-      })
+    if (userId) {    
+      if (userWhitelist.includes(userId)) {
+        setLogin(true);
+        toast({
+          title: "Login successful!",
+          description: `Logged in as ${userId}.`,
+        })
+      } else {
+        toast({
+          title: "Invalid User",
+          description: `You are not in the user whitelist.`,
+          variant: "destructive",
+        })
+      }
     }
-  };
-
-  const isWordHighlighted = (word: string, highlightWords: string[]) => {
-    return highlightWords.includes(word);
   };
 
   const postAnnotation = async (data: any) => {
@@ -148,15 +146,10 @@ export default function Home() {
           </CardHeader>
           <CardContent>
             {document?.content.split(' ').map((word, index) => {
-              const highlightedIndex = index % highlightData.length;
-              const highlightedWords = highlightData[highlightedIndex];
-              const isHighlighted = isWordHighlighted(word, highlightedWords);
               return (
                 <span
                   key={index}
-                  className={`${
-                    isHighlighted ? 'bg-teal-200' : ''
-                  } ${Object.values(annotation).some(value => value) ? 'font-semibold' : ''}`}
+                  className={``}
                 >
                   {word}{' '}
                 </span>
