@@ -27,7 +27,7 @@ const moralFoundations = [
 ];
 
 interface AnnotationData {
-  [foundationId: string]: string[];
+  [foundationId: string]: boolean;
 }
 
 export default function Home() {
@@ -36,28 +36,29 @@ export default function Home() {
   const [userId, setUserId] = useState<string | null>(null);
   const [login, setLogin] = useState(false);
   const { toast } = useToast()
-  const [highlightData, setHighlightData] = useState<AnnotationData>({});
+  const [highlightData, setHighlightData] = useState<string[][]>([]);
+  const [documentId, setDocumentId] = useState<number>(1);
 
   useEffect(() => {
     const fetchDocument = async () => {
-      const doc = await getEuLawDocument('1');
+      const doc = await getEuLawDocument(documentId.toString());
       setDocument(doc);
     };
 
     fetchDocument();
 
     // Simulate receiving highlight data.  Replace this with API call.
-    setHighlightData({
-      care: ['care', 'compassion'],
-      harm: ['harm', 'suffering'],
-    });
-  }, []);
+    setHighlightData([
+      ['care', 'compassion'],
+      ['harm', 'suffering'],
+    ]);
+  }, [documentId]);
 
   const handleAnnotation = (foundation: string) => {
     setAnnotation(prev => {
       return {
         ...prev,
-        [foundation]: [(prev[foundation] || []).length > 0 ? '' : 'annotated']
+        [foundation]: !prev[foundation]
       };
     });
   };
@@ -72,8 +73,19 @@ export default function Home() {
     }
   };
 
-  const isWordHighlighted = (word: string, foundation: string) => {
-    return highlightData[foundation]?.includes(word);
+  const isWordHighlighted = (word: string, highlightWords: string[]) => {
+    return highlightWords.includes(word);
+  };
+
+  const saveAnnotation = () => {
+    console.log('Saving annotation:', annotation);
+    // Here you would save the annotation to the cloud
+    toast({
+      title: "Annotation Saved!",
+      description: `Annotation saved for document ${documentId}.`,
+    })
+    setDocumentId(prev => prev + 1); // Load next document
+    setAnnotation({}); // Reset annotation
   };
 
   if (!login) {
@@ -112,17 +124,15 @@ export default function Home() {
           </CardHeader>
           <CardContent>
             {document?.content.split(' ').map((word, index) => {
-              const highlightedFoundations = Object.keys(highlightData).filter(foundation =>
-                isWordHighlighted(word, foundation)
-              );
-              const isAnnotated = Object.keys(annotation).some(foundation => annotation[foundation].length > 0);
-              const annotatedClass = isAnnotated ? 'font-semibold' : '';
+              const highlightedIndex = index % highlightData.length;
+              const highlightedWords = highlightData[highlightedIndex];
+              const isHighlighted = isWordHighlighted(word, highlightedWords);
               return (
                 <span
                   key={index}
                   className={`${
-                    highlightedFoundations.length > 0 ? 'bg-teal-200' : ''
-                  } ${annotatedClass}`}
+                    isHighlighted ? 'bg-teal-200' : ''
+                  } ${Object.values(annotation).some(value => value) ? 'font-semibold' : ''}`}
                 >
                   {word}{' '}
                 </span>
@@ -156,7 +166,7 @@ export default function Home() {
                 </Tooltip>
             ))}
              </TooltipProvider>
-            <Button onClick={() => console.log(annotation)}>Save Annotation</Button>
+            <Button onClick={saveAnnotation}>Save Annotation</Button>
           </CardContent>
         </Card>
       </main>
