@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -13,42 +12,53 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { LucideIcon } from 'lucide-react';
 
 const moralFoundations = [
-  { id: 'care', name: 'Care', icon: null }, // Replace null with actual LucideIcon component
-  { id: 'harm', name: 'Harm', icon: null },
-  { id: 'fairness', name: 'Fairness', icon: null },
-  { id: 'cheating', name: 'Cheating', icon: null },
-  { id: 'loyalty', name: 'Loyalty', icon: null },
-  { id: 'betrayal', name: 'Betrayal', icon: null },
-  { id: 'authority', name: 'Authority', icon: null },
-  { id: 'subversion', name: 'Subversion', icon: null },
-  { id: 'sanctity', name: 'Sanctity', icon: null },
-  { id: 'degradation', name: 'Degradation', icon: null },
+  { id: 'care', name: 'Care' },
+  { id: 'harm', name: 'Harm' },
+  { id: 'fairness', name: 'Fairness' },
+  { id: 'cheating', name: 'Cheating' },
+  { id: 'loyalty', name: 'Loyalty' },
+  { id: 'betrayal', name: 'Betrayal' },
+  { id: 'authority', name: 'Authority' },
+  { id: 'subversion', name: 'Subversion' },
+  { id: 'sanctity', name: 'Sanctity' },
+  { id: 'degradation', name: 'Degradation' },
 ];
+
+interface AnnotationData {
+  [foundationId: string]: string[];
+}
 
 export default function Home() {
   const [document, setDocument] = useState<EuLawDocument | null>(null);
-  const [annotation, setAnnotation] = useState<{ [key: string]: string[] }>({});
+  const [annotation, setAnnotation] = useState<AnnotationData>({});
   const [userId, setUserId] = useState<string | null>(null);
   const [login, setLogin] = useState(false);
   const { toast } = useToast()
+  const [highlightData, setHighlightData] = useState<AnnotationData>({});
 
   useEffect(() => {
-    // Simulate fetching a document
     const fetchDocument = async () => {
       const doc = await getEuLawDocument('1');
       setDocument(doc);
     };
 
     fetchDocument();
+
+    // Simulate receiving highlight data.  Replace this with API call.
+    setHighlightData({
+      care: ['care', 'compassion'],
+      harm: ['harm', 'suffering'],
+    });
   }, []);
 
-  const handleAnnotation = (foundation: string, text: string) => {
+  const handleAnnotation = (foundation: string) => {
     setAnnotation(prev => {
-      const newHighlights = [...(prev[foundation] || []), text];
-      return { ...prev, [foundation]: newHighlights };
+      return {
+        ...prev,
+        [foundation]: [(prev[foundation] || []).length > 0 ? '' : 'annotated']
+      };
     });
   };
 
@@ -60,6 +70,10 @@ export default function Home() {
         description: `Logged in as ${userId}.`,
       })
     }
+  };
+
+  const isWordHighlighted = (word: string, foundation: string) => {
+    return highlightData[foundation]?.includes(word);
   };
 
   if (!login) {
@@ -98,13 +112,17 @@ export default function Home() {
           </CardHeader>
           <CardContent>
             {document?.content.split(' ').map((word, index) => {
-              const highlighted = Object.keys(annotation).some(foundation =>
-                annotation[foundation].includes(word)
+              const highlightedFoundations = Object.keys(highlightData).filter(foundation =>
+                isWordHighlighted(word, foundation)
               );
+              const isAnnotated = Object.keys(annotation).some(foundation => annotation[foundation].length > 0);
+              const annotatedClass = isAnnotated ? 'font-semibold' : '';
               return (
                 <span
                   key={index}
-                  className={highlighted ? 'bg-teal-200' : ''}
+                  className={`${
+                    highlightedFoundations.length > 0 ? 'bg-teal-200' : ''
+                  } ${annotatedClass}`}
                 >
                   {word}{' '}
                 </span>
@@ -126,15 +144,14 @@ export default function Home() {
                   <TooltipTrigger asChild>
                     <Button
                       variant="secondary"
-                      onClick={() => handleAnnotation(foundation.id, 'example')}
+                      onClick={() => handleAnnotation(foundation.id)}
                       className="flex items-center justify-start gap-2"
                     >
-                      {foundation.icon && <foundation.icon className="h-4 w-4" />}
-                      {foundation.name}
+                      {foundation.name} {annotation[foundation.id] ? '✓' : ''}
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    Annotate this word as {foundation.name}
+                    Mark document as {foundation.name}
                   </TooltipContent>
                 </Tooltip>
             ))}
