@@ -78,14 +78,33 @@ export default function Home() {
     return highlightWords.includes(word);
   };
 
-  const saveAnnotation = () => {
+  const postAnnotation = async (data: any) => {
+    try {
+      const response = await fetch('/api/save-annotation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      console.log('Data saved to cloud:', data);
+    } catch (error) {
+      console.error('Error saving annotation:', error);
+    }
+  };
+
+  const saveAnnotation = async () => {
     console.log('Saving annotation:', {
       documentId,
       userId,
       annotation,
     });
-    // Here you would save the annotation to the cloud
-    toast({
+    await postAnnotation({ userId, documentId, annotation });
+      toast({
       title: "Annotation Saved!",
       description: `Annotation saved for document ${documentId}.`,
     })

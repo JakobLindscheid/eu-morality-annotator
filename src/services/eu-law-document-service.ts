@@ -24,15 +24,18 @@ export interface EuLawDocument {
  * @returns A promise that resolves to an EuLawDocument object.
  */
 export async function getEuLawDocument(id: string): Promise<EuLawDocument> {
-  // TODO: Implement this by calling an API.
-
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        id: '1',
-        title: 'Example EU Law Document',
-        content: `This is an example EU law document content. It is designed to demonstrate the structure of a legal text. This document may contain multiple clauses and articles addressing various aspects of EU law. The content is purely fictional and serves only illustrative purposes.`
-      });
-    }, 500); // Simulate a network request
-  });
+  try {
+    const response = await fetch(`/api/get-document/${id}`);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch document: ${response.statusText}`);
+    }
+    const data: EuLawDocument = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Error fetching document:", error);
+    throw error; // Re-throw the error to be handled by the caller
+  }
 }
+
+
+
