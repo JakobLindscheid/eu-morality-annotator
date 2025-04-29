@@ -12,6 +12,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { Checkbox } from "@/components/ui/checkbox"
 
 const moralFoundations = [
   { id: 'care', name: 'Care' },
@@ -78,7 +79,11 @@ export default function Home() {
   };
 
   const saveAnnotation = () => {
-    console.log('Saving annotation:', annotation);
+    console.log('Saving annotation:', {
+      documentId,
+      userId,
+      annotation,
+    });
     // Here you would save the annotation to the cloud
     toast({
       title: "Annotation Saved!",
@@ -148,24 +153,25 @@ export default function Home() {
             <CardDescription>Select moral foundations</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col space-y-4">
-            <TooltipProvider>
             {moralFoundations.map(foundation => (
-                <Tooltip key={foundation.id}>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="secondary"
-                      onClick={() => handleAnnotation(foundation.id)}
-                      className="flex items-center justify-start gap-2"
-                    >
-                      {foundation.name} {annotation[foundation.id] ? '✓' : ''}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    Mark document as {foundation.name}
-                  </TooltipContent>
-                </Tooltip>
+              <div key={foundation.id} className="flex items-center space-x-2">
+                <Checkbox
+                  id={foundation.id}
+                  checked={annotation[foundation.id] || false}
+                  onCheckedChange={(checked) => {
+                    handleAnnotation(foundation.id);
+                  }}
+                />
+                <label
+                  htmlFor={foundation.id}
+                  className="
+                    text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70
+                  "
+                >
+                  {foundation.name}
+                </label>
+              </div>
             ))}
-             </TooltipProvider>
             <Button onClick={saveAnnotation}>Save Annotation</Button>
           </CardContent>
         </Card>
@@ -173,3 +179,4 @@ export default function Home() {
     </div>
   );
 }
+

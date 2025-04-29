@@ -6,6 +6,12 @@
 - Multi-Label Annotation: Enable multi-label annotation with the 10 moral foundations, allowing users to highlight specific words or phrases associated with each foundation within the document. Store annotations temporarily in local storage.
 - User Authentication: Implement user authentication to track annotators and manage document assignments. Store the authentication credentials, and annotation results locally.
 
+## Cloud Storage
+
+After the user saves the annotations locally, the app will then send the data to the cloud. An API must be created and secured to save and retrieve the annotations. The file format for the annotations will be JSON.
+
+
+
 ## Style Guidelines:
 
 - Primary color: Neutral gray (#F5F5F5) for a clean and professional look.
