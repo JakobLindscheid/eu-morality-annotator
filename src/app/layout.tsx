@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Ethical Annotator',
-  description: 'Ethical Annotator',
+  title: 'EU Morality Annotation',
+  description: 'EU Morality Annotation',
 };
 
 export default function RootLayout({

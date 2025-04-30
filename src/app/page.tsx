@@ -135,7 +135,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <header className="px-6 py-4 bg-secondary border-b">
-        <h1 className="text-lg font-semibold">Ethical Annotator</h1>
+        <h1 className="text-lg font-semibold">EU Morality Annotation</h1>
         <p>User: {userId}</p>
       </header>
       <main className="flex flex-grow p-6 space-x-6">
