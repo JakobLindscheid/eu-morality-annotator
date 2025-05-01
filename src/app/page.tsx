@@ -15,18 +15,29 @@ import {
 } from "@/components/ui/tooltip"
 import { Checkbox } from "@/components/ui/checkbox"
 
-const moralFoundations = [
-  { id: 'care', name: 'Care' },
-  { id: 'harm', name: 'Harm' },
-  { id: 'fairness', name: 'Fairness' },
-  { id: 'cheating', name: 'Cheating' },
-  { id: 'loyalty', name: 'Loyalty' },
-  { id: 'betrayal', name: 'Betrayal' },
-  { id: 'authority', name: 'Authority' },
-  { id: 'subversion', name: 'Subversion' },
-  { id: 'sanctity', name: 'Sanctity' },
-  { id: 'degradation', name: 'Degradation' },
-];
+const groupedMoralFoundations = [
+    [
+        { id: 'care', name: 'Care' },
+        { id: 'harm', name: 'Harm' },
+    ],
+    [
+        { id: 'fairness', name: 'Fairness' },
+        { id: 'cheating', name: 'Cheating' },
+    ],
+    [
+        { id: 'loyalty', name: 'Loyalty' },
+        { id: 'betrayal', name: 'Betrayal' },
+    ],
+    [
+        { id: 'authority', name: 'Authority' },
+        { id: 'subversion', name: 'Subversion' },
+    ],
+    [
+        { id: 'sanctity', name: 'Sanctity' },
+        { id: 'degradation', name: 'Degradation' },
+    ],
+]
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 interface AnnotationData {
   [foundationId: string]: boolean;
@@ -43,7 +54,7 @@ export default function Home() {
   useEffect(() => {
     const fetchDocument = async () => {
       const doc = await getEuLawDocument(documentId.toString());
-      setDocument(doc);
+        setDocument(doc);
     };
 
     fetchDocument();
@@ -59,7 +70,7 @@ export default function Home() {
   };
 
   const handleLogin = () => {
-    if (userId) {    
+    if (userId) {
       if (userWhitelist.includes(userId)) {
         setLogin(true);
         toast({
@@ -73,6 +84,12 @@ export default function Home() {
           variant: "destructive",
         })
       }
+    }
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      handleLogin();
     }
   };
 
@@ -94,20 +111,37 @@ export default function Home() {
       console.error('Error saving annotation:', error);
     }
   };
-
+    const loadNextDocument = async () => {
+        setDocumentId(prev => prev + 1); // Increment document ID before loading
+        await getEuLawDocument((documentId+1).toString()).then((doc) => {
+        setDocument(doc);
+      });
+    }
   const saveAnnotation = async () => {
+
+    await postAnnotation({ userId, documentId, annotation });
+    toast({
+      title: "Annotation Saved!",
+      description: `Annotation saved for document ${documentId}.`,
+    })
+
     console.log('Saving annotation:', {
       documentId,
       userId,
       annotation,
     });
-    await postAnnotation({ userId, documentId, annotation });
-      toast({
-      title: "Annotation Saved!",
-      description: `Annotation saved for document ${documentId}.`,
-    })
-    setDocumentId(prev => prev + 1); // Load next document
+
+    await loadNextDocument();
     setAnnotation({}); // Reset annotation
+
+  };
+    const skipDocument = async () => {
+        console.log('Skipping document:', {documentId});
+
+        await loadNextDocument();
+
+    setAnnotation({}); // Reset annotation
+
   };
 
   if (!login) {
@@ -124,6 +158,7 @@ export default function Home() {
               placeholder="User ID"
               value={userId || ''}
               onChange={(e) => setUserId(e.target.value)}
+              onKeyDown={handleKeyDown}
             />
             <Button onClick={handleLogin}>Log In</Button>
           </CardContent>
@@ -138,23 +173,111 @@ export default function Home() {
         <h1 className="text-lg font-semibold">EU Morality Annotation</h1>
         <p>User: {userId}</p>
       </header>
+      <Accordion type="single" collapsible defaultValue="instructions" className="px-6 py-4">
+        <AccordionItem value="instructions" >
+          <AccordionTrigger><h2 className="text-2xl font-bold">Instructions</h2></AccordionTrigger>
+          <AccordionContent>
+            <div className="flex space-x-6">
+              <div className="w-1/2">
+                <p>
+                  <b>Objective</b>: Annotate each EU law document with the
+                  relevant moral foundations that apply.
+                </p>
+                <p className="mt-2">
+                  <b>Moral Foundations</b>: Below are the moral foundations for
+                  this annotation project:
+                </p>
+                <ul className="list-disc list-inside mt-2">
+                  <li>
+                    <b>Care</b>: Concern for the well-being of others,
+                    particularly vulnerable individuals.
+                  </li>
+                  <li>
+                    <b>Harm</b>: Actions that cause physical or psychological
+                    damage.
+                  </li>
+                  <li>
+                    <b>Fairness</b>: Equitable distribution of resources,
+                    opportunities, and responsibilities.
+                  </li>
+                  <li>
+                    <b>Cheating</b>: Deceptive practices or behaviors to gain
+                    unfair advantages.
+                  </li>
+                  <li>
+                    <b>Loyalty</b>: Allegiance to a group, community, or nation.
+                  </li>
+                  <li>
+                    <b>Betrayal</b>: Actions that break trust or violate group
+                    expectations.
+                  </li>
+                  <li>
+                    <b>Authority</b>: Respect for hierarchical structures and
+                    legitimate leadership.
+                  </li>
+                  <li>
+                    <b>Subversion</b>: Attempts to undermine or challenge
+                    authority.
+                  </li>
+                  <li>
+                    <b>Sanctity</b>: Beliefs about purity, divinity, and the
+                    sacredness of certain entities.
+                  </li>
+                  <li>
+                    <b>Degradation</b>: Actions or objects considered impure,
+                    disgusting, or defiling.
+                  </li>
+                </ul>
+              </div>
+              <div className="w-1/2">
+                <p className="mt-2">
+                  <b>Annotation Process</b>:
+                </p>
+                <ul className="list-decimal list-inside mt-2">
+                  <li>Read the document.</li>
+                  <li>
+                    Identify words, phrases, or sentences that relate to the
+                    moral foundations described above.
+                  </li>
+                  <li>
+                    Select the checkboxes corresponding to the relevant moral
+                    foundations.
+                  </li>
+                  <li>
+                    Click 'Save Annotation' to save your annotation and move to
+                    the next document.
+                  </li>
+                </ul>
+                <p className="mt-2">
+                  <b>Additional Notes</b>:
+                </p>
+                <ul className="list-disc list-inside mt-2">
+                <li>When in doubt, use your best judgment.</li>
+                <li>It's okay if you disagree with others' annotations.</li>
+                <li>Do not hesitate to use the same moral foundations multiple times.</li>
+                <li>Feel free to select multiple foundations if you consider them relevant.</li>
+                <li>You can also deselect a foundation if you do not consider it relevant anymore.</li>
+            </ul>
+        </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
       <main className="flex flex-grow p-6 space-x-6">
         {/* Document Display */}
         <Card className="w-3/4">
           <CardHeader>
             <CardTitle>{document?.title}</CardTitle>
           </CardHeader>
-          <CardContent>
-            {document?.content.split(' ').map((word, index) => {
-              return (
-                <span
+          <CardContent className="max-h-[800px] overflow-y-auto">
+            {document?.content.split('\n').map((line, index) => (
+                <p
                   key={index}
-                  className={``}
+                  className="mb-2" // Add margin bottom for space between paragraphs
                 >
-                  {word}{' '}
-                </span>
-              );
-            })}
+                  {line}
+                </p>))}
           </CardContent>
         </Card>
 
@@ -164,27 +287,30 @@ export default function Home() {
             <CardTitle>Annotation</CardTitle>
             <CardDescription>Select moral foundations</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col space-y-4">
-            {moralFoundations.map(foundation => (
-              <div key={foundation.id} className="flex items-center space-x-2">
-                <Checkbox
-                  id={foundation.id}
-                  checked={annotation[foundation.id] || false}
-                  onCheckedChange={(checked) => {
-                    handleAnnotation(foundation.id);
-                  }}
-                />
-                <label
-                  htmlFor={foundation.id}
-                  className="
-                    text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70
-                  "
-                >
-                  {foundation.name}
-                </label>
+          <CardContent className="space-y-4">
+            {groupedMoralFoundations.map((group, groupIndex) => (
+              <div key={groupIndex}>
+                {group.map((foundation) => (
+                  <div
+                    key={foundation.id}
+                    className="flex items-center space-x-2 mb-1"
+                  >
+                    <Checkbox
+                      id={foundation.id}
+                      checked={annotation[foundation.id] || false}
+                      onCheckedChange={(checked) => {
+                        handleAnnotation(foundation.id);
+                      }}
+                    />
+                    <label htmlFor={foundation.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{foundation.name}</label>
+                  </div>
+                ))}
               </div>
             ))}
-            <Button onClick={saveAnnotation}>Save Annotation</Button>
+              <div className='flex flex-col space-y-2'>
+                <Button onClick={saveAnnotation}>Save Annotation</Button>
+                <Button onClick={skipDocument} variant='outline'>Skip</Button>
+              </div>            
           </CardContent>
         </Card>
       </main>

@@ -14,7 +14,7 @@ export async function POST(req: Request) {
 
 
     // Format the data as CSV
-    const csvRow = `${documentId},${binaryArray.join(',')}\n`;
+    const csvRow = `${userId},${documentId},${binaryArray.join(',')}\n`;
 
 
     console.log('Received annotation:', { userId, documentId, annotation });
