@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
 import { moralFoundations } from '@/lib/moralFoundations';
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { storage } from '@/app/layout';
 
 export async function POST(req: Request) {
   try {
@@ -16,28 +16,24 @@ export async function POST(req: Request) {
     // Format the data as CSV
     const csvRow = `${userId},${documentId},${binaryArray.join(',')}\n`;
 
-
     console.log('Received annotation:', { userId, documentId, annotation });
 
-    // Define the directory and file path
-    const dir = path.join(process.cwd(), 'annotations');    
-    const filePath = path.join(dir, `${userId}.csv`);
-
-    // Create the directory if it doesn't exist
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    // Check if file is empty to write the header.
-    const fileExists = fs.existsSync(filePath);
-    if (!fileExists || fs.readFileSync(filePath, 'utf8').length === 0) {
+    const storageRef = ref(storage, `annotations/${userId}.csv`);
+    const fileExists = await getDownloadURL(storageRef)
+      .then(() => true)
+      .catch(() => false);
+    let csvContent = "";
+    if (fileExists) {
+      const res = await fetch(await getDownloadURL(storageRef));
+      csvContent = await res.text();
+    } else {
       const columnNames = ['userId', 'documentId', ...moralFoundations.map(f => f.id)].join(',');
-      fs.appendFileSync(filePath, `${columnNames}\n`);
+      csvContent = `${columnNames}\n`;
     }
 
-
-
-    // Append the data to the file
-    fs.appendFileSync(filePath, csvRow);
+    const newCsvContent = csvContent + csvRow;
+    const fileBlob = new Blob([newCsvContent], { type: 'text/csv' });
+    await uploadBytes(storageRef, fileBlob);
 
     return new NextResponse(null, { status: 200 });
   } catch (error) {

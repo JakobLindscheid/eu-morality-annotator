@@ -1,17 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs/promises';
-import path from 'path';
 import { parse } from 'csv-parse/sync';
+import { ref, getDownloadURL } from 'firebase/storage';
+import { storage } from '@/app/layout';
 
-export async function GET(request: NextRequest) {
+export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
   const idFromPath = request.nextUrl.pathname.split('/').pop()
   if (!idFromPath){
     return NextResponse.json({ error: 'ID not found in path' }, { status: 400 })
   }
   const id = idFromPath
   try {
-    const filePath = path.join(process.cwd(), 'data', '2020_moral_test.csv');
-    const fileContent = await fs.readFile(filePath, 'utf-8');
+    const fileRef = ref(storage, 'data/2020_moral_test.csv');
+    const fileUrl = await getDownloadURL(fileRef);
+    const fileContent = await fetch(fileUrl).then(res => res.text());
 
     const records = parse(fileContent, {
       columns: true,
