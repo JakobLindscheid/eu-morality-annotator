@@ -38,6 +38,7 @@ export async function getEuLawDocument(id: string): Promise<EuLawDocument> {
       throw new Error(`Failed to fetch document: ${response.statusText}`);
     }
     const data: EuLawDocument = await response.json();
+    console.log("Loaded document " + data.id);
     return data;
   } catch (error) {
     console.error("Error fetching document:", error);

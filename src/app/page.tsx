@@ -307,13 +307,13 @@ export default function Home() {
           </CardHeader>
           <CardContent className="max-h-[800px] overflow-y-auto">
             {document?.content.split('\n').map((line, index) => {
-                const renderedLine = line.split(' ').map((word, wordIndex) => {
-                    const match = word.match(/^<b>(.+)<\/b>$/i);
-                    if (match) {
-                        return <b key={wordIndex}>{match[1]} </b>;
-                    }
-                    return <span key={wordIndex}>{word} </span>;
-                });
+                const renderedLine = line.split('</b>').map((word, wordIndex) => {
+                  return (
+                  <span key={wordIndex}>
+                    {word.split('<b>')[0]}
+                    <b>{word.split('<b>')[1]}</b>
+                  </span>
+                )});
 
                 return (
                     <p
