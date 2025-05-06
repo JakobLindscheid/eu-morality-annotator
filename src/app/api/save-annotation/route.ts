@@ -5,7 +5,7 @@ import { storage } from '@/app/layout';
 
 export async function POST(req: Request) {
   try {
-    const { userId, documentId, annotation } = await req.json();
+    const { userId, documentName, annotation } = await req.json();
 
     // Create binary array based on moralFoundations order
     const binaryArray = moralFoundations.map(foundation => {
@@ -14,9 +14,9 @@ export async function POST(req: Request) {
 
 
     // Format the data as CSV
-    const csvRow = `${userId},${documentId},${binaryArray.join(',')}\n`;
+    const csvRow = `${userId},${documentName},${binaryArray.join(',')}\n`;
 
-    console.log('Received annotation:', { userId, documentId, annotation });
+    console.log('Received annotation:', { userId, documentName, annotation });
 
     const storageRef = ref(storage, `annotations/${userId}.csv`);
     const fileExists = await getDownloadURL(storageRef)

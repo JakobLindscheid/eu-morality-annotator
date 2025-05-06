@@ -16,6 +16,14 @@ export interface EuLawDocument {
    */
   content: string;
   /**
+   * The type of the EU law document.
+   */
+  type: string;
+  /**
+   * The subjects of the EU law document.
+   */
+  subjects: string;
+  /**
    * Probabilities that the document contains a certain moral foundation according to eMFD
    */
   care_p: number;

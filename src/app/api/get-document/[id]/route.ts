@@ -29,6 +29,8 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       id: documentData.cellarIds,
       title: `Document ${id}`,
       content: documentData.highlighted_text,
+      type: documentData.workTypes,
+      subjects: documentData.subjects,
       care_p: parseFloat(documentData.care_p) || null,
       fairness_p: parseFloat(documentData.fairness_p) || null,
       loyalty_p: parseFloat(documentData.loyalty_p) || null,
