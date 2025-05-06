@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import {  
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
 
 const groupedMoralFoundations = [
@@ -265,19 +267,64 @@ export default function Home() {
       </Accordion>
 
       <main className="flex flex-grow p-6 space-x-6">
+      {/* Document Information */}
+      <Card className="w-1/4">
+      <CardHeader>
+          <CardTitle>Weak Labels</CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-2'>
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="font-medium"><b>Care/Harm</b></TableCell>
+                  <TableCell>{document?.care_p !== null && document?.care_p !== undefined ? (document.care_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium"><b>Fairness/Cheating</b></TableCell>
+                  <TableCell>{document?.fairness_p !== null && document?.fairness_p !== undefined ? (document.fairness_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium"><b>Loyalty/Betrayal</b></TableCell>
+                  <TableCell>{document?.loyalty_p !== null && document?.loyalty_p !== undefined ? (document.loyalty_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium"><b>Authority/Subversion</b></TableCell>
+                  <TableCell>{document?.authority_p !== null && document?.authority_p !== undefined ? (document.authority_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium"><b>Sanctity/Degradation</b></TableCell>
+                  <TableCell>{document?.sanctity_p !== null && document?.sanctity_p !== undefined ? (document.sanctity_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+      </Card>
+        
         {/* Document Display */}
-        <Card className="w-3/4">
+        <Card className="w-1/2">
           <CardHeader>
-            <CardTitle>{document?.title}</CardTitle>
+            <CardTitle>Document</CardTitle>
           </CardHeader>
           <CardContent className="max-h-[800px] overflow-y-auto">
-            {document?.content.split('\n').map((line, index) => (
-                <p
-                  key={index}
-                  className="mb-2" // Add margin bottom for space between paragraphs
-                >
-                  {line}
-                </p>))}
+            {document?.content.split('\n').map((line, index) => {
+                const renderedLine = line.split(' ').map((word, wordIndex) => {
+                    const match = word.match(/^<b>(.+)<\/b>$/i);
+                    if (match) {
+                        return <b key={wordIndex}>{match[1]} </b>;
+                    }
+                    return <span key={wordIndex}>{word} </span>;
+                });
+
+                return (
+                    <p
+                        key={index}
+                        className="mb-2" // Add margin bottom for space between paragraphs
+                    >
+                        {renderedLine}
+                    </p>
+                );
+            })}
+
           </CardContent>
         </Card>
 

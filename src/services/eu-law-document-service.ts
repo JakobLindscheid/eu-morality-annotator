@@ -15,6 +15,14 @@ export interface EuLawDocument {
    * The content of the EU law document.
    */
   content: string;
+  /**
+   * Probabilities that the document contains a certain moral foundation according to eMFD
+   */
+  care_p: number;
+  fairness_p: number;
+  loyalty_p: number;
+  authority_p: number;
+  sanctity_p: number;
 }
 
 /**
