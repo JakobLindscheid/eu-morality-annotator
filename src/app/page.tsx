@@ -214,7 +214,7 @@ export default function Home() {
                     particularly vulnerable individuals.
                   </li>
                   <li>
-                    <b>Harm</b>: Actions that cause physical or psychological
+                    <b>Harm</b>: Actions or intentions to cause physical or psychological
                     damage.
                   </li>
                 </ul>
@@ -233,7 +233,7 @@ export default function Home() {
                     <b>Loyalty</b>: Allegiance to a group, community, or nation.
                   </li>
                   <li>
-                    <b>Betrayal</b>: Actions that break trust or violate group
+                    <b>Betrayal</b>: Actions or intentions to break trust or violate group
                     expectations.
                   </li>
                 </ul>
@@ -254,7 +254,7 @@ export default function Home() {
                   </li>
                   <li>
                     <b>Degradation</b>: Actions or objects considered impure,
-                    disgusting, or defiling.
+                    contaminated or disgusting.
                   </li>
                 </ul>
               </div>
