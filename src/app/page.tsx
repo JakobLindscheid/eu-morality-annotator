@@ -7,16 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast"
-import {  
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Loader2 } from 'lucide-react';
 
 const groupedMoralFoundations = [
     [
@@ -60,13 +53,16 @@ export default function Home() {
   const [userId, setUserId] = useState<string | null>(null);
   const [login, setLogin] = useState(false);
   const { toast } = useToast()
-  const [documentId, setDocumentId] = useState<number>(1);
+  const [documentId, setDocumentId] = useState<number>(1); // Start from document ID 1
   const [documentName, setDocumentName] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchDocument = async () => {
+      setLoading(true);
       const doc = await getEuLawDocument(documentId.toString());
         setDocumentName(doc.id);
+        setLoading(false);
         setDocument(doc);
     };
 
@@ -126,6 +122,7 @@ export default function Home() {
   };
     const loadNextDocument = async () => {
         setDocumentId(prev => prev + 1); // Increment document ID before loading
+        setLoading(true);
         await getEuLawDocument((documentId+1).toString()).then((doc) => {
           setDocumentName(doc.id);
           setDocument(doc);
@@ -133,6 +130,7 @@ export default function Home() {
     }
   const saveAnnotation = async () => {
 
+    setLoading(true);
     await postAnnotation({ userId, documentName, annotation });
     toast({
       title: "Annotation Saved!",
@@ -145,6 +143,7 @@ export default function Home() {
       annotation,
     });
 
+    setLoading(false);
     await loadNextDocument();
     setAnnotation({}); // Reset annotation
 
@@ -281,15 +280,13 @@ export default function Home() {
                 </p>
                 <ul className="list-disc list-inside mt-2">
                   <p> To make the annotation work a bit easier, we have used a 
-                  dictionary-based method to compute probabilities that a
-                  document expresses each moral foundation. You can see these 
-                  values on the left of the document.
+                  dictionary-based method to highlight some words in the text that 
+                  can be an indicator for certain moral foundations.
                   </p>
-                  <p> Please note that we expect these probabilities to be wrong 
-                    in many cases as they are based on individual words that are 
-                    also highlighted in the text. However the meaning of certain
-                    words depends on the context they are used in and especially 
-                    EU documents can use words outside of their everyday context.
+                  <p> Please note that the meaning of a single word depends on the 
+                    context its used in, which is not accounted for in the highlighting
+                    process. So highlighted words may also not have any moral meaning at all 
+                    and especially EU documents can use words outside of their everyday context.
                     For example there are documents discussing the trade of 'oilseed rape',
                     which is not a moral topic at all, but the dictionary detects 'rape'
                     as an extremely moral term.
@@ -305,38 +302,14 @@ export default function Home() {
       {/* Document Information */}
       <Card className="w-1/4">
         <CardHeader>
-          <CardTitle>Annotation help</CardTitle>
-        </CardHeader>
-        <CardContent className='space-y-2'>
-          <Table>
-            <TableBody>
-              <TableRow>
-                <TableCell className="font-medium"><b>Care/Harm</b></TableCell>
-                <TableCell>{document?.care_p !== null && document?.care_p !== undefined ? (document.care_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium"><b>Fairness/Cheating</b></TableCell>
-                <TableCell>{document?.fairness_p !== null && document?.fairness_p !== undefined ? (document.fairness_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium"><b>Loyalty/Betrayal</b></TableCell>
-                <TableCell>{document?.loyalty_p !== null && document?.loyalty_p !== undefined ? (document.loyalty_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium"><b>Authority/Subversion</b></TableCell>
-                <TableCell>{document?.authority_p !== null && document?.authority_p !== undefined ? (document.authority_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium"><b>Sanctity/Degradation</b></TableCell>
-                <TableCell>{document?.sanctity_p !== null && document?.sanctity_p !== undefined ? (document.sanctity_p * 100).toFixed(2) + '%' : 'N/A'}</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-        <CardHeader>
           <CardTitle>Document Information</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
+          {loading ? (
+             <div className="flex justify-center items-center h-64">
+              <Loader2 className="h-12 w-12 animate-spin" />
+             </div>
+          ) : (
           <ul className="list-disc list-inside mt-2">
             <li><b>Document ID:</b></li>
             <li className="ml-4">{document?.id}</li>
@@ -347,6 +320,7 @@ export default function Home() {
               return <li className="ml-4" key={index}>{subject}</li>
             })}
           </ul>
+          )}
         </CardContent>
       </Card>
         
@@ -356,7 +330,12 @@ export default function Home() {
             <CardTitle>Document</CardTitle>
           </CardHeader>
           <CardContent className="max-h-[800px] overflow-y-auto">
-            {document?.content.split('\n').map((line, index) => {
+            {loading ? (
+             <div className="flex justify-center items-center h-64">
+              <Loader2 className="h-12 w-12 animate-spin" />
+             </div>
+            ) : (
+              document?.content.split('\n').map((line, index) => {
                 const renderedLine = line.split('</b>').map((word, wordIndex) => {
                   return (
                   <span key={wordIndex}>
@@ -373,8 +352,7 @@ export default function Home() {
                         {renderedLine}
                     </p>
                 );
-            })}
-
+            }))}
           </CardContent>
         </Card>
 
