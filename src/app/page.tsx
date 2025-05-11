@@ -289,6 +289,13 @@ export default function Home() {
                   <b>Additional Notes</b>
                 </p>
                 <ul className="list-disc list-inside mt-2">
+                  <li>According to Moral Foundations Theory we make moral judgements intuitively
+                    rather than by thinking rationally. Your annotation decisions can follow the 
+                    same principle. However, please only use information provided in the text and as 
+                    little context knowledge as possible.</li>
+                  <li>Since EU documents tend to be extremely long, we cut off the documents
+                    after a certain length. While the shown texts should never end in the middle
+                    of a sentence, please be aware that you usually do not see the whole document.</li>
                   <li>After selecting the respective labels, please click the
                     'Save Annotation' button.</li>
                   <li>Each document can express multiple moral foundations,
@@ -300,7 +307,7 @@ export default function Home() {
                   <li>If you do not want to label a certain document, click
                     the 'Skip' button. Nothing will be saved
                     in this case. This is different from saving without selecting
-                    any labels. Please use also this option when the document is broken in some way.</li>
+                    any labels. Please also use this option when the document is broken in some way.</li>
                 </ul>
                 <p className="mt-2">
                   <b>Annotation help</b>
@@ -346,8 +353,12 @@ export default function Home() {
                 {document?.subjects.split("|").map((subject, index) => {
                   return <li className="ml-4" key={index}>{subject}</li>
                 })}
-                <li><b>Document Mandatory:</b></li>
-                <li className="ml-4">{document?.mandatory ? "Yes" : "No"}</li>
+                {(userId == 'test')? (
+                  <>
+                  <li><b>Document Mandatory:</b></li>
+                  <li className="ml-4">{document?.mandatory ? "Yes" : "No"}</li>
+                  </>
+                ) : (<></>)}
               </ul>
             )}
           </CardContent>
