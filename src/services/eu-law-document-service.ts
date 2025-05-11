@@ -8,10 +8,6 @@ export interface EuLawDocument {
    */
   id: string;
   /**
-   * The title of the EU law document.
-   */
-  title: string;
-  /**
    * The content of the EU law document.
    */
   content: string;
@@ -24,24 +20,20 @@ export interface EuLawDocument {
    */
   subjects: string;
   /**
-   * Probabilities that the document contains a certain moral foundation according to eMFD
+   * Whether the annotation is mandatory.
    */
-  care_p: number;
-  fairness_p: number;
-  loyalty_p: number;
-  authority_p: number;
-  sanctity_p: number;
+  mandatory: boolean;
 }
 
 /**
  * Asynchronously retrieves an EU law document by its ID.
  *
- * @param id The ID of the EU law document to retrieve.
+ * @param userId The ID of the EU law document to retrieve.
  * @returns A promise that resolves to an EuLawDocument object.
  */
-export async function getEuLawDocument(id: string): Promise<EuLawDocument> {
+export async function getEuLawDocument(userId: string): Promise<EuLawDocument> {
   try {
-    const response = await fetch(`/api/get-document/${id}`);
+    const response = await fetch(`/api/get-document/${userId}`);
     if (!response.ok) {
       throw new Error(`Failed to fetch document: ${response.statusText}`);
     }

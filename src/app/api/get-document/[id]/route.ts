@@ -1,19 +1,92 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ref, getDownloadURL, listAll } from 'firebase/storage';
-import { storage } from '@/app/layout';
+import { readFile } from '@/lib/firebaseStorageUtils';
  
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
-  const idFromPath = request.nextUrl.pathname.split('/').pop()
-  if (!idFromPath){
-    return NextResponse.json({ error: 'ID not found in path' }, { status: 400 })
-  }
-  const id = idFromPath
+export async function GET(request: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
+  
+  const { userId } = await params;
+  let documentId = '';
+  
+  // read user data to find skipped and completed mandatory docs
+  let userData = {skipped: [], mandatoryCompleted: []};
   try {
-    const dirRef = ref(storage, 'documents');
-    const fileList = await listAll(dirRef);
+    const userFileContent = await readFile(`progress/${userId}.json`, true, JSON.stringify(userData));
+    if (userFileContent) {
+      userData = JSON.parse(userFileContent);
+    }
+  } catch (error) {
+    console.error('Error retrieving user data:', error);
+    return NextResponse.json(
+      {
+        error: 'Failed to load user data',
+      },
+      { status: 500 }
+    );
+  }
+  const skipped: string[] = userData.skipped;
+  const mandatoryCompleted: string[] = userData.mandatoryCompleted;
+  
+  // read available mandatory/non-mandatory documents
+  // to provide either the next mandatory one or a new random 
+  // one if all mandatory ones are done
+  try {
+    const mandatoryFile = await readFile(`mandatory_ids.csv`);
+    if (!mandatoryFile) {
+      throw new Error('Mandatory file not found');
+    }
+
+    const mandatoryDocs = mandatoryFile.split("\n");
+    if (mandatoryDocs.length > mandatoryCompleted.length) {
+      // Show the next mandatory doc
+      for (let i = 0; i < mandatoryDocs.length; i++) {
+        if (!mandatoryCompleted.includes(mandatoryDocs[i]) && mandatoryDocs[i] != '') {
+          documentId = mandatoryDocs[i];
+          break
+        }
+      }
+      if (documentId == '') {
+        throw new Error('Something went wrong finding the next mandatory document.')
+      }
     
-    const fileUrl = await getDownloadURL(fileList.items[Number(id)]);
-    const fileContent = await fetch(fileUrl).then(res => res.text());
+    } else {
+      // all mandatory files completed -> show a new random one
+      const nonMandatoryFile = await readFile('non_mandatory_ids.csv')
+      if (!nonMandatoryFile) {
+        throw new Error('Mandatory file not found');
+      }
+      const nonMandatoryDocs = nonMandatoryFile.split("\n");
+      
+      const completedFile = await readFile('completed_ids.csv')
+      let completedDocs: string[] = []
+      if (completedFile) {
+        completedDocs = completedFile.split("\n");
+      }
+      
+      documentId = 'thank_you'
+      for (let i = 0; i < nonMandatoryDocs.length; i++) {
+        if (!completedDocs.includes(nonMandatoryDocs[i]) && !skipped.includes(nonMandatoryDocs[i]) && nonMandatoryDocs[i] != '') {
+          documentId = mandatoryDocs[i];
+          break
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error reading document completion data:', error);
+
+    return NextResponse.json(
+      {
+        error: 'Failed to read document completion data.',
+      },
+      { status: 500 }
+    );
+  }
+
+  // retrieve document
+  try {
+    const fileContent = await readFile(`short_documents/${documentId}.json`)
+    if (!fileContent) {
+      throw new Error('Document not found: ' + documentId);
+    }
+
     let documentData;
     try {
       documentData = JSON.parse(fileContent);
@@ -21,21 +94,13 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       console.error('Error parsing JSON:', error);
       return NextResponse.json({ error: 'Failed to parse document JSON' }, { status: 500 });
     }
-    if (!documentData) {
-      return NextResponse.json({ error: 'Document not found in JSON' }, { status: 404 });
-    }
     console.log("Loading document " + documentData.cellarIds);
     const documentResponse = {
       id: documentData.cellarIds,
-      title: `Document ${id}`,
-      content: documentData.highlighted_text,
+      content: documentData.text,
       type: documentData.workTypes,
       subjects: documentData.subjects,
-      care_p: parseFloat(documentData.care_p) || null,
-      fairness_p: parseFloat(documentData.fairness_p) || null,
-      loyalty_p: parseFloat(documentData.loyalty_p) || null,
-      authority_p: parseFloat(documentData.authority_p) || null,
-      sanctity_p: parseFloat(documentData.sanctity_p) || null,
+      mandatory: documentData.mandatory
     };
     return NextResponse.json(documentResponse, { status: 200 });
   } catch (error) {

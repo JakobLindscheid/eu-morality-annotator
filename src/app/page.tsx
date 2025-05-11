@@ -12,35 +12,35 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Loader2 } from 'lucide-react';
 
 const groupedMoralFoundations = [
-    [
-        { id: 'care', name: 'Care' },
-        { id: 'harm', name: 'Harm' },
-    ],
-    [
-        { id: 'fairness', name: 'Fairness' },
-        { id: 'cheating', name: 'Cheating' },
-    ],
-    [
-        { id: 'loyalty', name: 'Loyalty' },
-        { id: 'betrayal', name: 'Betrayal' },
-    ],
-    [
-        { id: 'authority', name: 'Authority' },
-        { id: 'subversion', name: 'Subversion' },
-    ],
-    [
-        { id: 'sanctity', name: 'Sanctity' },
-        { id: 'degradation', name: 'Degradation' },
-    ],
+  [
+    { id: 'care', name: 'Care' },
+    { id: 'harm', name: 'Harm' },
+  ],
+  [
+    { id: 'fairness', name: 'Fairness' },
+    { id: 'cheating', name: 'Cheating' },
+  ],
+  [
+    { id: 'loyalty', name: 'Loyalty' },
+    { id: 'betrayal', name: 'Betrayal' },
+  ],
+  [
+    { id: 'authority', name: 'Authority' },
+    { id: 'subversion', name: 'Subversion' },
+  ],
+  [
+    { id: 'sanctity', name: 'Sanctity' },
+    { id: 'degradation', name: 'Degradation' },
+  ],
 ]
 const documentTypes = {
   "treaty": "Treaty",
-	"regulation": "Regulation",
-	"regulation_implementing": "Implementing Regulation",
-	"decision": "Decision",
-	"decision_implementing": "Implementing Decision",
-	"agreement_international": "International Agreement",
-	"act_preparatory": "Preparatory Act"
+  "regulation": "Regulation",
+  "regulation_implementing": "Implementing Regulation",
+  "decision": "Decision",
+  "decision_implementing": "Implementing Decision",
+  "agreement_international": "International Agreement",
+  "act_preparatory": "Preparatory Act"
 }
 
 interface AnnotationData {
@@ -53,21 +53,23 @@ export default function Home() {
   const [userId, setUserId] = useState<string | null>(null);
   const [login, setLogin] = useState(false);
   const { toast } = useToast()
-  const [documentId, setDocumentId] = useState<number>(1); // Start from document ID 1
+  // const [documentId, setDocumentId] = useState<number>(1); // Start from document ID 1
   const [documentName, setDocumentName] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
 
-  useEffect(() => {
+/*   useEffect(() => {
     const fetchDocument = async () => {
-      setLoading(true);
-      const doc = await getEuLawDocument(documentId.toString());
+      if (userId) {
+        setLoading(true);
+        const doc = await getEuLawDocument(userId);
         setDocumentName(doc.id);
         setLoading(false);
         setDocument(doc);
+      }
     };
 
     fetchDocument();
-  }, [documentId]);
+  }, [documentId]); */
 
   const handleAnnotation = (foundation: string) => {
     setAnnotation(prev => {
@@ -86,6 +88,7 @@ export default function Home() {
           title: "Login successful!",
           description: `Logged in as ${userId}.`,
         })
+        loadNextDocument();
       } else {
         toast({
           title: "Invalid User",
@@ -120,14 +123,16 @@ export default function Home() {
       console.error('Error saving annotation:', error);
     }
   };
-    const loadNextDocument = async () => {
-        setDocumentId(prev => prev + 1); // Increment document ID before loading
-        setLoading(true);
-        await getEuLawDocument((documentId+1).toString()).then((doc) => {
-          setDocumentName(doc.id);
-          setDocument(doc);
+
+  const loadNextDocument = async () => {
+    if (userId) {
+      setLoading(true);
+      await getEuLawDocument(userId).then((doc) => {
+        setDocumentName(doc.id);
+        setDocument(doc);
       });
     }
+  }
   const saveAnnotation = async () => {
 
     setLoading(true);
@@ -148,10 +153,10 @@ export default function Home() {
     setAnnotation({}); // Reset annotation
 
   };
-    const skipDocument = async () => {
-        console.log('Skipping document:', {documentId});
+  const skipDocument = async () => {
+    console.log('Skipping document:', { documentName });
 
-        await loadNextDocument();
+    await loadNextDocument();
 
     setAnnotation({}); // Reset annotation
 
@@ -197,14 +202,14 @@ export default function Home() {
                   moral foundations that are expressed by the document.
                 </p>
                 <p className="mt-2">
-                  <b>Moral Foundations Theory (MFT)</b> suggests that human morality 
-                  is rooted in several innate psychological systems, which have 
-                  developed in humans because of evolutionary advantages, mostly in 
-                  creating a functioning society. You can find more information about 
+                  <b>Moral Foundations Theory (MFT)</b> suggests that human morality
+                  is rooted in several innate psychological systems, which have
+                  developed in humans because of evolutionary advantages, mostly in
+                  creating a functioning society. You can find more information about
                   MFT at <a href="https://moralfoundations.org/" className="text-blue-500 underline">https://moralfoundations.org/</a>.
                 </p>
                 <p className="mt-2">
-                  For this annotation task, we are interested in the original five 
+                  For this annotation task, we are interested in the original five
                   moral foundations, which always come in pairs including a virtue and a vice:
                 </p>
                 <ul className="list-disc list-inside mt-2">
@@ -262,30 +267,30 @@ export default function Home() {
                   <b>Additional Notes</b>
                 </p>
                 <ul className="list-disc list-inside mt-2">
-                  <li>After selecting the respective labels, please click the 
+                  <li>After selecting the respective labels, please click the
                     'Save Annotation' button.</li>
-                  <li>Each document can express multiple moral foundations, 
-                    even contrary ones like care and harm. Especially long 
+                  <li>Each document can express multiple moral foundations,
+                    even contrary ones like care and harm. Especially long
                     documents can cover a lot of different aspects.</li>
-                  <li>A document can also express no moral foundation at all. 
-                    In that case please click the save button without selecting 
+                  <li>A document can also express no moral foundation at all.
+                    In that case please click the save button without selecting
                     any labels.</li>
-                  <li>If you do not want to label a certain document, click 
-                    the 'Skip' button. Nothing will be saved 
-                    in this case. This is different from saving without selecting 
+                  <li>If you do not want to label a certain document, click
+                    the 'Skip' button. Nothing will be saved
+                    in this case. This is different from saving without selecting
                     any labels. Please use also this option when the document is broken in some way.</li>
                 </ul>
                 <p className="mt-2">
                   <b>Annotation help</b>
                 </p>
                 <ul className="list-disc list-inside mt-2">
-                  <p> To make the annotation work a bit easier, we have used a 
-                  dictionary-based method to highlight some words in the text that 
-                  can be an indicator for certain moral foundations.
+                  <p> To make the annotation work a bit easier, we have used a
+                    dictionary-based method to highlight some words in the text that
+                    can be an indicator for certain moral foundations.
                   </p>
-                  <p> Please note that the meaning of a single word depends on the 
+                  <p> Please note that the meaning of a single word depends on the
                     context its used in, which is not accounted for in the highlighting
-                    process. So highlighted words may also not have any moral meaning at all 
+                    process. So highlighted words may also not have any moral meaning at all
                     and especially EU documents can use words outside of their everyday context.
                     For example there are documents discussing the trade of 'oilseed rape',
                     which is not a moral topic at all, but the dictionary detects 'rape'
@@ -298,61 +303,64 @@ export default function Home() {
         </AccordionItem>
       </Accordion>
 
-      <main className="flex flex-grow p-6 space-x-6">
-      {/* Document Information */}
-      <Card className="w-1/4">
-        <CardHeader>
-          <CardTitle>Document Information</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {loading ? (
-             <div className="flex justify-center items-center h-64">
-              <Loader2 className="h-12 w-12 animate-spin" />
-             </div>
-          ) : (
-          <ul className="list-disc list-inside mt-2">
-            <li><b>Document ID:</b></li>
-            <li className="ml-4">{document?.id}</li>
-            <li><b>Document Type:</b></li>
-            <li className="ml-4">{documentTypes[document?.type] || document?.type}</li>
-            <li><b>Document Subjects:</b></li>
-            {document?.subjects.split("|").map((subject, index) => {
-              return <li className="ml-4" key={index}>{subject}</li>
-            })}
-          </ul>
-          )}
-        </CardContent>
-      </Card>
-        
+      <main className="flex p-6 space-x-6 h-screen">
+        {/* Document Information */}
+        <Card className="w-1/4">
+          <CardHeader>
+            <CardTitle>Document Information</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {loading ? (
+              <div className="flex justify-center items-center h-64">
+                <Loader2 className="h-12 w-12 animate-spin" />
+              </div>
+            ) : (
+              <ul className="list-disc list-inside mt-2">
+                <li><b>Document ID:</b></li>
+                <li className="ml-4">{document?.id}</li>
+                <li><b>Document Type:</b></li>
+                <li className="ml-4">{documentTypes[document?.type] || document?.type}</li>
+                <li><b>Document Subjects:</b></li>
+                {document?.subjects.split("|").map((subject, index) => {
+                  return <li className="ml-4" key={index}>{subject}</li>
+                })}
+                <li><b>Document Mandatory:</b></li>
+                <li className="ml-4">{document?.mandatory ? "Yes" : "No"}</li>
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Document Display */}
-        <Card className="w-1/2">
+        <Card className="w-1/2 max-h-screen overflow-y-auto">
           <CardHeader>
             <CardTitle>Document</CardTitle>
           </CardHeader>
-          <CardContent className="max-h-[800px] overflow-y-auto">
+          <CardContent>
             {loading ? (
-             <div className="flex justify-center items-center h-64">
-              <Loader2 className="h-12 w-12 animate-spin" />
-             </div>
+              <div className="flex justify-center items-center h-64">
+                <Loader2 className="h-12 w-12 animate-spin" />
+              </div>
             ) : (
               document?.content.split('\n').map((line, index) => {
                 const renderedLine = line.split('</b>').map((word, wordIndex) => {
                   return (
-                  <span key={wordIndex}>
-                    {word.split('<b>')[0]}
-                    <b>{word.split('<b>')[1]}</b>
-                  </span>
-                )});
+                    <span key={wordIndex}>
+                      {word.split('<b>')[0]}
+                      <b>{word.split('<b>')[1]}</b>
+                    </span>
+                  )
+                });
 
                 return (
-                    <p
-                        key={index}
-                        className="mb-2" // Add margin bottom for space between paragraphs
-                    >
-                        {renderedLine}
-                    </p>
+                  <p
+                    key={index}
+                    className="mb-2" // Add margin bottom for space between paragraphs
+                  >
+                    {renderedLine}
+                  </p>
                 );
-            }))}
+              }))}
           </CardContent>
         </Card>
 
@@ -382,10 +390,10 @@ export default function Home() {
                 ))}
               </div>
             ))}
-              <div className='flex flex-col space-y-2'>
-                <Button onClick={saveAnnotation}>Save Annotation</Button>
-                <Button onClick={skipDocument} variant='outline'>Skip</Button>
-              </div>            
+            <div className='flex flex-col space-y-2'>
+              <Button onClick={saveAnnotation}>Save Annotation</Button>
+              <Button onClick={skipDocument} variant='outline'>Skip</Button>
+            </div>
           </CardContent>
         </Card>
       </main>
