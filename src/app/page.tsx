@@ -53,23 +53,8 @@ export default function Home() {
   const [userId, setUserId] = useState<string | null>(null);
   const [login, setLogin] = useState(false);
   const { toast } = useToast()
-  // const [documentId, setDocumentId] = useState<number>(1); // Start from document ID 1
   const [documentName, setDocumentName] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
-
-/*   useEffect(() => {
-    const fetchDocument = async () => {
-      if (userId) {
-        setLoading(true);
-        const doc = await getEuLawDocument(userId);
-        setDocumentName(doc.id);
-        setLoading(false);
-        setDocument(doc);
-      }
-    };
-
-    fetchDocument();
-  }, [documentId]); */
 
   const handleAnnotation = (foundation: string) => {
     setAnnotation(prev => {
@@ -118,45 +103,66 @@ export default function Home() {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      console.log('Data saved to cloud:', data);
     } catch (error) {
       console.error('Error saving annotation:', error);
     }
   };
 
-  const loadNextDocument = async () => {
+  const markDocumentCompleted = async (data: any) => {
+    try {
+      const response = await fetch('/api/mark-completed', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+    } catch (error) {
+      console.error('Error marking document as completed:', error);
+    }
+  };
+
+  const loadNextDocument = async (skipped=false) => {
     if (userId) {
       setLoading(true);
+      const markCompletedRequest = markDocumentCompleted({ userId, documentName, mandatory: document?.mandatory, skipped })
       await getEuLawDocument(userId).then((doc) => {
         setDocumentName(doc.id);
         setDocument(doc);
       });
+      await markCompletedRequest;
+      setLoading(false);
     }
   }
   const saveAnnotation = async () => {
 
     setLoading(true);
-    await postAnnotation({ userId, documentName, annotation });
-    toast({
-      title: "Annotation Saved!",
-      description: `Annotation saved for document ${documentName}.`,
-    })
-
     console.log('Saving annotation:', {
       documentName,
       userId,
       annotation,
     });
-
+    const post_request = postAnnotation({ userId, documentName, annotation });
+    
+    
     setLoading(false);
     await loadNextDocument();
+    await post_request;
+    toast({
+      title: "Annotation Saved!",
+      description: `Annotation saved for document ${documentName}.`,
+    })
     setAnnotation({}); // Reset annotation
 
   };
   const skipDocument = async () => {
     console.log('Skipping document:', { documentName });
 
-    await loadNextDocument();
+    await loadNextDocument(true);
 
     setAnnotation({}); // Reset annotation
 
@@ -390,10 +396,12 @@ export default function Home() {
                 ))}
               </div>
             ))}
-            <div className='flex flex-col space-y-2'>
-              <Button onClick={saveAnnotation}>Save Annotation</Button>
-              <Button onClick={skipDocument} variant='outline'>Skip</Button>
-            </div>
+            {(document?.id=="thank_you")? (<p>Thank you!</p>) : (
+              <div className='flex flex-col space-y-2'>
+                <Button onClick={saveAnnotation}>Save Annotation</Button>
+                <Button onClick={skipDocument} variant='outline'>Skip</Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       </main>

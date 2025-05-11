@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { moralFoundations } from '@/lib/moralFoundations';
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { storage } from '@/app/layout';
+import { readFile } from '@/lib/firebaseStorageUtils';
 
 export async function POST(req: Request) {
   try {
@@ -18,36 +19,20 @@ export async function POST(req: Request) {
 
     console.log('Received annotation:', { userId, documentName, annotation });
 
-    const storageRef = ref(storage, `annotations/${userId}.csv`);
-    const fileExists = await getDownloadURL(storageRef)
-      .then(() => true)
-      .catch(() => false);
-    let csvContent = "";
-    if (fileExists) {
-      const res = await fetch(await getDownloadURL(storageRef));
-      csvContent = await res.text();
-    } else {
+    let csvContent = await readFile(`annotations/${userId}.csv`);
+    if (!csvContent) {
       const columnNames = ['userId', 'documentId', ...moralFoundations.map(f => f.id)].join(',');
       csvContent = `${columnNames}\n`;
     }
 
     const newCsvContent = csvContent + csvRow;
     const fileBlob = new Blob([newCsvContent], { type: 'text/csv' });
-    await uploadBytes(storageRef, fileBlob);
+    await uploadBytes(ref(storage, `annotations/${userId}.csv`), fileBlob);
 
     return new NextResponse(null, { status: 200 });
   } catch (error) {
     console.error('Error processing annotation:', error);
     return new NextResponse(null, { status: 500 });
   }
-}
-
-export async function GET(req: Request) {
-  return new NextResponse(null, { status: 405 });
-}
-
-
-export async function PUT(req: Request) {
-  return new NextResponse(null, { status: 405 });
 }
 

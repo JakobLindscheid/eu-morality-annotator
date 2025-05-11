@@ -34,7 +34,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       throw new Error('Mandatory file not found');
     }
 
-    const mandatoryDocs = mandatoryFile.split("\n");
+    const mandatoryDocs = mandatoryFile.split("\n").map((doc) => doc.trim());
     if (mandatoryDocs.length > mandatoryCompleted.length) {
       // Show the next mandatory doc
       for (let i = 0; i < mandatoryDocs.length; i++) {
@@ -51,20 +51,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       // all mandatory files completed -> show a new random one
       const nonMandatoryFile = await readFile('non_mandatory_ids.csv')
       if (!nonMandatoryFile) {
-        throw new Error('Mandatory file not found');
+        throw new Error('Non-mandatory file not found');
       }
-      const nonMandatoryDocs = nonMandatoryFile.split("\n");
+      const nonMandatoryDocs = nonMandatoryFile.split("\n").map((doc) => doc.trim());
       
       const completedFile = await readFile('completed_ids.csv')
       let completedDocs: string[] = []
       if (completedFile) {
-        completedDocs = completedFile.split("\n");
+        completedDocs = completedFile.split("\n").map((doc) => doc.trim());;
       }
       
       documentId = 'thank_you'
       for (let i = 0; i < nonMandatoryDocs.length; i++) {
         if (!completedDocs.includes(nonMandatoryDocs[i]) && !skipped.includes(nonMandatoryDocs[i]) && nonMandatoryDocs[i] != '') {
-          documentId = mandatoryDocs[i];
+          documentId = nonMandatoryDocs[i];
           break
         }
       }
@@ -82,9 +82,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   // retrieve document
   try {
+    console.log("Loading document " + documentId);
     const fileContent = await readFile(`short_documents/${documentId}.json`)
     if (!fileContent) {
-      throw new Error('Document not found: ' + documentId);
+      throw new Error('Document not found: ' + `short_documents/${documentId}.json`);
     }
 
     let documentData;
@@ -94,7 +95,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       console.error('Error parsing JSON:', error);
       return NextResponse.json({ error: 'Failed to parse document JSON' }, { status: 500 });
     }
-    console.log("Loading document " + documentData.cellarIds);
     const documentResponse = {
       id: documentData.cellarIds,
       content: documentData.text,
