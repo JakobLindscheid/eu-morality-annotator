@@ -53,7 +53,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       if (!nonMandatoryFile) {
         throw new Error('Non-mandatory file not found');
       }
-      const nonMandatoryDocs = nonMandatoryFile.split("\n").map((doc) => doc.trim());
+      
+      let nonMandatoryDocs = nonMandatoryFile.split("\n").map((doc) => doc.trim());
+
+      // shuffle array so the next document is random
+      nonMandatoryDocs.sort(() => Math.random() - 0.5);
       
       const completedFile = await readFile('completed_ids.csv')
       let completedDocs: string[] = []
