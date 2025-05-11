@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { userWhitelist } from '@/lib/userWhitelist';
 import { getEuLawDocument, EuLawDocument } from '@/services/eu-law-document-service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -65,14 +64,23 @@ export default function Home() {
     });
   };
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (userId) {
-      if (userWhitelist.includes(userId)) {
+      setLoading(true);
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({userId: userId}),
+      });
+      if (response.ok) {
         setLogin(true);
         toast({
           title: "Login successful!",
           description: `Logged in as ${userId}.`,
         })
+        setLoading(false);
         loadNextDocument();
       } else {
         toast({
@@ -80,6 +88,7 @@ export default function Home() {
           description: `You are not in the user whitelist.`,
           variant: "destructive",
         })
+        setLoading(false);
       }
     }
   };
@@ -159,6 +168,7 @@ export default function Home() {
     setAnnotation({}); // Reset annotation
 
   };
+
   const skipDocument = async () => {
     console.log('Skipping document:', { documentName });
 
@@ -184,7 +194,13 @@ export default function Home() {
               onChange={(e) => setUserId(e.target.value)}
               onKeyDown={handleKeyDown}
             />
-            <Button onClick={handleLogin}>Log In</Button>
+            {(loading)? (
+              <div className="flex justify-center items-center h-12">
+                <Loader2 className="h-12 w-12 animate-spin" />
+              </div>
+            ) : (
+              <Button onClick={handleLogin}>Log In</Button>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -396,10 +412,12 @@ export default function Home() {
                 ))}
               </div>
             ))}
-            {(document?.id=="thank_you")? (<p>Thank you!</p>) : (
+            {(document?.id=="thank_you" || loading)? (<p></p>) : (
               <div className='flex flex-col space-y-2'>
                 <Button onClick={saveAnnotation}>Save Annotation</Button>
-                <Button onClick={skipDocument} variant='outline'>Skip</Button>
+                {(document?.mandatory && userId != 'test')? <p></p> : (
+                  <Button onClick={skipDocument} variant='outline'>Skip</Button>
+                )}
               </div>
             )}
           </CardContent>

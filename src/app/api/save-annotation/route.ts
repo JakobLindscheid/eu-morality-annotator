@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { moralFoundations } from '@/lib/moralFoundations';
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadBytes } from "firebase/storage";
 import { storage } from '@/app/layout';
 import { readFile } from '@/lib/firebaseStorageUtils';
 

@@ -1,1 +1,0 @@
-export const userWhitelist = ["test","jakob"];
