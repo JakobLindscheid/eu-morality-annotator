@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     const fileBlob = new Blob([newCsvContent], { type: 'text/csv' });
     await uploadBytes(ref(storage, `annotations/${userId}.csv`), fileBlob);
 
-    return new NextResponse(null, { status: 200 });
+    return NextResponse.json({progress: newCsvContent.split("\n").length-2}, { status: 200 });
   } catch (error) {
     console.error('Error processing annotation:', error);
     return new NextResponse(null, { status: 500 });

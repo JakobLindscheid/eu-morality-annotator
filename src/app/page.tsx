@@ -54,6 +54,7 @@ export default function Home() {
   const { toast } = useToast()
   const [documentName, setDocumentName] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
+  const [progress, setProgress] = useState<number>(0);
 
   const handleAnnotation = (foundation: string) => {
     setAnnotation(prev => {
@@ -82,6 +83,13 @@ export default function Home() {
         })
         setLoading(false);
         loadNextDocument();
+        const progressResponse = await fetch(`/api/get-progress/${userId}`);
+        if (!progressResponse.ok) {
+          throw new Error(`HTTP error! status: ${progressResponse.status}`);
+        }
+        const progressData = await progressResponse.json();
+        setProgress(progressData.progress);
+
       } else {
         toast({
           title: "Invalid User",
@@ -111,6 +119,9 @@ export default function Home() {
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
+      } else {
+        const data = await response.json();
+        setProgress(data.progress);
       }
     } catch (error) {
       console.error('Error saving annotation:', error);
@@ -369,7 +380,7 @@ export default function Home() {
         {/* Document Display */}
         <Card className="w-1/2 max-h-screen overflow-y-auto">
           <CardHeader>
-            <CardTitle>Document</CardTitle>
+            <CardTitle>Document {progress}/20 {(progress>19)?(<>&#127881;</>):(<></>)}</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (

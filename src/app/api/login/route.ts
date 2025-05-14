@@ -1,7 +1,4 @@
 import { NextResponse } from 'next/server';
-import { moralFoundations } from '@/lib/moralFoundations';
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { storage } from '@/app/layout';
 import { readFile } from '@/lib/firebaseStorageUtils';
 
 export async function POST(req: Request) {
@@ -12,7 +9,6 @@ export async function POST(req: Request) {
             throw new Error('Whitelist file not found.')
         }
         const whitelist = whitelistFile.split("\n").map((doc) => doc.trim());
-        console.log(whitelist);
         if (whitelist.includes(userId)) {
             return NextResponse.json(
                 {
