@@ -104,7 +104,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       content: documentData.text,
       type: documentData.workTypes,
       subjects: documentData.subjects,
-      mandatory: documentData.mandatory
+      mandatory: documentData.mandatory,
+      date: documentData.dates
     };
     return NextResponse.json(documentResponse, { status: 200 });
   } catch (error) {

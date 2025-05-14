@@ -23,6 +23,10 @@ export interface EuLawDocument {
    * Whether the annotation is mandatory.
    */
   mandatory: boolean;
+  /**
+   * The date of the EU law document.
+   */
+  date: string;
 }
 
 /**

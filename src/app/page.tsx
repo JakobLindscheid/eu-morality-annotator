@@ -347,6 +347,8 @@ export default function Home() {
               <ul className="list-disc list-inside mt-2">
                 <li><b>Document ID:</b></li>
                 <li className="ml-4">{document?.id}</li>
+                <li><b>Published on:</b></li>
+                <li className="ml-4">{document?.date}</li>
                 <li><b>Document Type:</b></li>
                 <li className="ml-4">{documentTypes[document?.type] || document?.type}</li>
                 <li><b>Document Subjects:</b></li>
