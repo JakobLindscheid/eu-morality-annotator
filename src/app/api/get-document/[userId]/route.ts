@@ -34,7 +34,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       throw new Error('Mandatory file not found');
     }
 
-    const mandatoryDocs = mandatoryFile.split("\n").map((doc) => doc.trim());
+    let mandatoryDocs = mandatoryFile.split("\n").map((doc) => doc.trim()).filter((doc) => doc != '');
+    // shuffle array so the mandatory documents
+    mandatoryDocs.sort(() => Math.random() - 0.5);
     if (mandatoryDocs.length > mandatoryCompleted.length) {
       // Show the next mandatory doc
       for (let i = 0; i < mandatoryDocs.length; i++) {
@@ -54,7 +56,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         throw new Error('Non-mandatory file not found');
       }
       
-      let nonMandatoryDocs = nonMandatoryFile.split("\n").map((doc) => doc.trim());
+      let nonMandatoryDocs = nonMandatoryFile.split("\n").map((doc) => doc.trim()).filter((doc) => doc != '');
 
       // shuffle array so the next document is random
       nonMandatoryDocs.sort(() => Math.random() - 0.5);
@@ -62,7 +64,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       const completedFile = await readFile('completed_ids.csv')
       let completedDocs: string[] = []
       if (completedFile) {
-        completedDocs = completedFile.split("\n").map((doc) => doc.trim());;
+        completedDocs = completedFile.split("\n").map((doc) => doc.trim()).filter((doc) => doc != '');
       }
       
       documentId = 'thank_you'
