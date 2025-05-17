@@ -149,12 +149,11 @@ export default function Home() {
   const loadNextDocument = async (skipped=false) => {
     if (userId) {
       setLoading(true);
-      const markCompletedRequest = markDocumentCompleted({ userId, documentName, mandatory: document?.mandatory, skipped })
+      await markDocumentCompleted({ userId, documentName, mandatory: document?.mandatory, skipped })
       await getEuLawDocument(userId).then((doc) => {
         setDocumentName(doc.id);
         setDocument(doc);
       });
-      await markCompletedRequest;
       setLoading(false);
     }
   }
@@ -166,12 +165,10 @@ export default function Home() {
       userId,
       annotation,
     });
-    const post_request = postAnnotation({ userId, documentName, annotation });
-    
+    await postAnnotation({ userId, documentName, annotation });
     
     setLoading(false);
     await loadNextDocument();
-    await post_request;
     toast({
       title: "Annotation Saved!",
       description: `Annotation saved for document ${documentName}.`,
@@ -380,7 +377,7 @@ export default function Home() {
         {/* Document Display */}
         <Card className="w-1/2 max-h-screen overflow-y-auto">
           <CardHeader>
-            <CardTitle>Document {progress}/20 {(progress>19)?(<>&#127881;</>):(<></>)}</CardTitle>
+            <CardTitle>Document {progress+1}/20 {(progress>=20)?(<>&#127881;</>):(<></>)}</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
