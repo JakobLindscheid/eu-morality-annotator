@@ -231,102 +231,97 @@ export default function Home() {
                   <b>Objective</b>: Annotate each EU law document with the
                   moral foundations that are expressed by the document.
                 </p>
-                <p className="mt-2">
+                <p className="mt-4">
                   <b>Moral Foundations Theory (MFT)</b> suggests that human morality
                   is rooted in several innate psychological systems, which have
                   developed in humans because of evolutionary advantages, mostly in
                   creating a functioning society. You can find more information about
-                  MFT at <a href="https://moralfoundations.org/" className="text-blue-500 underline">https://moralfoundations.org/</a>.
+                  MFT at <a href="https://moralfoundations.org/" target="_blank" className="text-blue-500 underline">https://moralfoundations.org/</a>.
                 </p>
-                <p className="mt-2">
+                <p>
                   For this annotation task, we are interested in the original five
                   moral foundations, which always come in pairs including a virtue and a vice:
                 </p>
                 <ul className="list-disc list-inside mt-2">
                   <li>
-                    <b>Care</b>: Concern for the well-being of others,
-                    particularly vulnerable individuals.
+                    <b>Care</b>: Concern for the physical and emotional well-being of others, particularly vulnerable individuals.
+                    <p className="ml-6">Examples: Crying when seeing others suffering; Helping people in an accident.</p>
                   </li>
                   <li>
-                    <b>Harm</b>: Actions or intentions to cause physical or psychological
-                    damage.
-                  </li>
-                </ul>
-                <ul className="list-disc list-inside mt-2">
-                  <li>
-                    <b>Fairness</b>: Equitable distribution of resources,
-                    opportunities, and responsibilities.
-                  </li>
-                  <li>
-                    <b>Cheating</b>: Deceptive practices or behaviors to gain
-                    unfair advantages.
+                    <b>Harm</b>: Actions or intentions to cause physical or psychological damage to people or animals.
+                    <p className="ml-6">Examples: Hitting someone; Not stopping to help an injured person.</p>
                   </li>
                 </ul>
-                <ul className="list-disc list-inside mt-2">
+                <ul className="list-disc list-inside mt-4">
                   <li>
-                    <b>Loyalty</b>: Allegiance to a group, community, or nation.
+                    <b>Fairness</b>: Distribution of resources, opportunities, and responsibilities in an equal or proportional way as well as
+                    punishing wrongdoers in a way that is accepted by society.
+                    <p className="ml-6">Examples: Ensuring equal success opportunities; Demanding a severe penalty for a murderer.</p>
                   </li>
                   <li>
-                    <b>Betrayal</b>: Actions or intentions to break trust or violate group
-                    expectations.
-                  </li>
-                </ul>
-                <ul className="list-disc list-inside mt-2">
-                  <li>
-                    <b>Authority</b>: Respect for hierarchical structures and
-                    legitimate leadership.
-                  </li>
-                  <li>
-                    <b>Subversion</b>: Attempts to undermine or challenge
-                    authority.
+                    <b>Cheating</b>: Unequal or unproportional distribution of resources and opportunities; dishonesty, favoritism and unfair punishments (too severe/mild).
+                    <p className="ml-6">Examples: Breaking a promise; Two people earning a different salary for the same job.</p>
                   </li>
                 </ul>
-                <ul className="list-disc list-inside mt-2">
+                <ul className="list-disc list-inside mt-4">
                   <li>
-                    <b>Sanctity</b>: Beliefs about purity, divinity, and the
-                    sacredness of certain entities.
+                    <b>Loyalty</b>: Allegiance to a group (e.g. nation, team, race) even at cost to the self as well as being biased against outgroups.
+                    <p className="ml-6">Examples: Wearing clothes with the logo of your team; Going to war for your country.</p>
                   </li>
                   <li>
-                    <b>Degradation</b>: Actions or objects considered impure,
-                    contaminated or disgusting.
+                    <b>Betrayal</b>: Actions or intentions to violate group expectations or to sacrifice group interests in favor of the individual.
+                    <p className="ml-6">Examples: Selling company secrets to a competitor; Leaving a sports team.</p>
+                  </li>
+                </ul>
+                <ul className="list-disc list-inside mt-4">
+                  <li>
+                    <b>Authority</b>: Respect for hierarchical structures, legitimate leadership, social norms and traditional customs.
+                    <p className="ml-6">Examples: Following the orders of leaders; Covering your head when entering a religious building.</p>
+                  </li>
+                  <li>
+                    <b>Subversion</b>: Attempts to undermine or challenge traditions, legitimate leaders or the power of any group the person belongs to.
+                    <p className="ml-6">Examples: Protesting against the government; Opposing arranged marriage.</p>
+                  </li>
+                </ul>
+                <ul className="list-disc list-inside mt-4">
+                  <li>
+                    <b>Sanctity</b>: Beliefs about purity, divinity, and the sacredness of certain entities.
+                    <p className="ml-6">Examples: Going to church every Sunday; Caring for your hygiene.</p>
+                  </li>
+                  <li>
+                    <b>Degradation</b>: Actions or objects considered impure, contaminated or disgusting.
+                    <p className="ml-6">Examples: Burning bibles; Rape; General feeling of disgust towards illness or excrements.</p>
                   </li>
                 </ul>
               </div>
               <div className="w-1/2">
-                <p className="mt-2">
-                  <b>Additional Notes</b>
+                <p>
+                  <b>Annotation Process</b>
                 </p>
-                <ul className="list-disc list-inside mt-2">
-                  <li>According to Moral Foundations Theory we make moral judgements intuitively
-                    rather than by thinking rationally. Your annotation decisions can follow the 
-                    same principle. However, please only use information provided in the text and as 
-                    little context knowledge as possible.</li>
-                  <li>Since EU documents tend to be extremely long, we cut off the documents
-                    after a certain length. While the shown texts should never end in the middle
-                    of a sentence, please be aware that you usually do not see the whole document.</li>
+                <ul className="list-disc list-inside">
+                  <li>Please read the shown document and select the moral foundations
+                    on the right, if any of them are expressed by the text. You can also use 
+                    the document's metadata on the left as context.</li>
                   <li>After selecting the respective labels, please click the
                     'Save Annotation' button.</li>
-                  <li>Each document can express multiple moral foundations,
-                    even contrary ones like care and harm. Especially long
-                    documents can cover a lot of different aspects.</li>
-                  <li>A document can also express no moral foundation at all.
-                    In that case please click the save button without selecting
-                    any labels.</li>
                   <li>If you do not want to label a certain document, click
                     the 'Skip' button. Nothing will be saved
                     in this case. This is different from saving without selecting
                     any labels. Please also use this option when the document is broken in some way.</li>
+                  <li>The first 10 documents are the same for every annotator and cannot be skipped. 
+                    After that, you will only see new unlabeled documents. Please complete at least 20 documents, 
+                    but of course doing more is much appreciated!</li>
                 </ul>
                 <p className="mt-2">
-                  <b>Annotation help</b>
+                  <b>Annotation Help</b>
                 </p>
-                <ul className="list-disc list-inside mt-2">
+                <ul className="list-disc list-inside">
                   <p> To make the annotation work a bit easier, we have used a
                     dictionary-based method to highlight some words in the text that
                     can be an indicator for certain moral foundations.
                   </p>
                   <p> Please note that the meaning of a single word depends on the
-                    context its used in, which is not accounted for in the highlighting
+                    context it's used in, which is not accounted for in the highlighting
                     process. So highlighted words may also not have any moral meaning at all
                     and especially EU documents can use words outside of their everyday context.
                     For example there are documents discussing the trade of 'oilseed rape',
@@ -334,6 +329,33 @@ export default function Home() {
                     as an extremely moral term.
                   </p>
                 </ul>
+                <p className="mt-2">
+                  <b>Additional Notes</b>
+                </p>
+                <ul className="list-disc list-inside">
+                  <li>Since the documents can be repetitive or long-winded, it is totally okay to skim over 
+                    parts of the text, as long as you understand the general content.</li>
+                  <li>According to Moral Foundations Theory we make moral judgements intuitively
+                    rather than by thinking rationally. Your annotation decisions can follow the 
+                    same principle. However, please only use information provided in the text and as 
+                    little context knowledge as possible.</li>
+                  <li>Since EU documents tend to be extremely long, we cut off the documents
+                    after a certain length. While the shown texts should never end in the middle
+                    of a sentence, please be aware that you usually do not see the whole document.</li>
+                  <li>Each document can express multiple moral foundations,
+                    even contrary ones like care and harm. Especially long
+                    documents can cover a lot of different aspects.</li>
+                  <li>A document can also express no moral foundation at all.
+                    In that case please click the save button without selecting
+                    any labels.</li>
+                  <li>You can hide these instructions by clicking on the "Instructions" title.</li>
+                </ul>
+                <p className="mt-2">
+                  <b>Data Permissions</b>
+                </p>
+                By taking part in this annotation task, you consent to your responses 
+                being used for academic purposes. You also agree that your responses may be 
+                shared publicly for academic use, with all personally identifiable information removed.
               </div>
             </div>
           </AccordionContent>
