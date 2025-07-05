@@ -290,7 +290,7 @@ export default function Home() {
                   </li>
                   <li>
                     <b>Degradation</b>: Actions or objects considered impure, contaminated or disgusting.
-                    <p className="ml-6">Examples: Burning bibles; Rape; General feeling of disgust towards illness or excrements.</p>
+                    <p className="ml-6">Examples: Burning bibles; General feeling of disgust towards illness or excrements.</p>
                   </li>
                 </ul>
               </div>

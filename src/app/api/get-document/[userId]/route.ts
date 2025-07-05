@@ -89,9 +89,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   // retrieve document
   try {
     console.log("Loading document " + documentId);
-    const fileContent = await readFile(`short_documents/${documentId}.json`)
+    const fileContent = await readFile(`documents/${documentId}.json`)
     if (!fileContent) {
-      throw new Error('Document not found: ' + `short_documents/${documentId}.json`);
+      throw new Error('Document not found: ' + `documents/${documentId}.json`);
     }
 
     let documentData;
