@@ -1,5 +1,7 @@
 # EU Morality Annotator
 
+![Screenshot of the annotation tool](screenshot.png)
+
 This is an annotation interface for labeling EU law documents with moral foundations. It uses Firebase for hosting and storing the data.  
 It was developed for a one-time project, so you probably have to customize it for reuse.
 
